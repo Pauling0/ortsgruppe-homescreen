@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homescreen-Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
+        }
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .topbar h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+        .topbar p { font-size: 0.85rem; color: #666; }
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(380px, 1fr) minmax(360px, 480px);
+            gap: 0;
+            min-height: calc(100vh - 60px);
+        }
+        .config {
+            padding: 2rem 2rem 6rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 60px);
+        }
+        .preview-pane {
+            background: #e8e8e8;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 2rem 1.5rem;
+            position: sticky;
+            top: 60px;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+        .preview-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+        .phone {
+            width: 320px;
+            height: 640px;
+            border-radius: 36px;
+            background: #1a1a1a;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+            flex-shrink: 0;
+        }
+        .phone iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 26px;
+            background: #fff;
+        }
+        fieldset.step {
+            border: none;
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.25rem 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e8e8e8;
+        }
+        legend {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #888;
+            padding: 0 0.5rem;
+            margin-left: -0.5rem;
+        }
+        label.field {
+            display: block;
+            margin-bottom: 0.85rem;
+        }
+        label.field:last-child { margin-bottom: 0; }
+        label.field > span {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            color: #333;
+        }
+        label.field > span small {
+            font-weight: 400;
+            color: #999;
+            margin-left: 0.4rem;
+        }
+        input[type="text"], input[type="email"], input[type="url"], select {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid #d8d8d8;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: #fff;
+            color: #1a1a1a;
+            transition: border-color 0.15s ease;
+        }
+        input[type="text"]:focus, input[type="email"]:focus, input[type="url"]:focus, select:focus {
+            outline: none;
+            border-color: #1a1a1a;
+        }
+        input[type="color"] {
+            width: 56px;
+            height: 36px;
+            border: 1px solid #d8d8d8;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            padding: 3px;
+        }
+        .color-row { display: flex; align-items: center; gap: 0.6rem; }
+        .color-row input[type="text"] { flex: 1; font-family: 'SF Mono', Menlo, monospace; font-size: 0.85rem; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .checkbox-row input { width: 16px; height: 16px; cursor: pointer; }
+        .links-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.75rem; }
+        .link-row {
+            display: grid;
+            grid-template-columns: 44px 1fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            background: #f7f7f7;
+            border: 1px solid #ececec;
+            border-radius: 10px;
+            padding: 0.5rem;
+        }
+        .link-row .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            color: #1a1a1a;
+        }
+        .link-row .icon-btn:hover { border-color: #1a1a1a; }
+        .link-row .icon-btn .placeholder {
+            font-size: 0.7rem;
+            color: #888;
+            text-align: center;
+            line-height: 1.1;
+        }
+        .link-fields { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+        .link-fields input {
+            padding: 0.35rem 0.55rem;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+        .link-fields input.label { font-weight: 500; }
+        .link-fields input.url { color: #555; font-family: 'SF Mono', Menlo, monospace; font-size: 0.8rem; }
+        .link-row .remove {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.4rem;
+            line-height: 1;
+        }
+        .link-row .remove:hover { color: #c00; }
+        .add-link {
+            background: transparent;
+            border: 1px dashed #c0c0c0;
+            border-radius: 10px;
+            padding: 0.6rem;
+            color: #666;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.15s ease;
+        }
+        .add-link:hover { border-color: #1a1a1a; color: #1a1a1a; }
+        .download-btn {
+            margin-top: 1.5rem;
+            width: 100%;
+            padding: 0.95rem 1.5rem;
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .download-btn:hover { background: #000; }
+        .download-btn:disabled { background: #999; cursor: not-allowed; }
+        .download-btn svg { width: 18px; height: 18px; }
+        .hint {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 0.5rem;
+            line-height: 1.45;
+        }
+        .upload-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .upload-row .preview-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            background: #f5f5f5 center/cover no-repeat;
+            flex-shrink: 0;
+        }
+        .upload-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.85rem;
+            border: 1px solid #d8d8d8;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .upload-row label:hover { border-color: #1a1a1a; }
+        .upload-row input[type="file"] { display: none; }
+        .upload-row .clear {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-decoration: underline;
+        }
+        .upload-row .clear:hover { color: #c00; }
+
+        /* Icon picker modal */
+        dialog.picker {
+            border: none;
+            border-radius: 16px;
+            padding: 0;
+            max-width: 540px;
+            width: 92vw;
+            max-height: 80vh;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+        dialog.picker::backdrop { background: rgba(0,0,0,0.4); }
+        .picker-head {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #ececec;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .picker-head h2 { font-size: 1rem; font-weight: 500; flex: 1; }
+        .picker-head input {
+            padding: 0.4rem 0.7rem;
+            border: 1px solid #d8d8d8;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            width: 200px;
+        }
+        .picker-head .close {
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            color: #999;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+            line-height: 1;
+        }
+        .picker-grid {
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+            gap: 0.6rem;
+            overflow-y: auto;
+            max-height: calc(80vh - 70px);
+        }
+        .icon-tile {
+            background: #f7f7f7;
+            border: 1px solid #ececec;
+            border-radius: 10px;
+            padding: 0.6rem 0.4rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            text-align: center;
+        }
+        .icon-tile:hover { border-color: #1a1a1a; background: #fff; }
+        .icon-tile .icon-render {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a1a1a;
+        }
+        .icon-tile .icon-render.brand {
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .icon-tile .icon-render svg { width: 100%; height: 100%; }
+        .icon-tile .label {
+            font-size: 0.7rem;
+            color: #555;
+            line-height: 1.1;
+        }
+        .picker-section {
+            grid-column: 1 / -1;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #888;
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #ececec;
+        }
+        .picker-section:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 1fr; }
+            .preview-pane { position: static; height: auto; }
+            .config { max-height: none; padding-bottom: 3rem; }
+            .phone { width: 280px; height: 560px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <h1>Politischer Homescreen — Generator</h1>
+            <p>Erstellt einen mobilen Homescreen mit Links und Abrechnungsformular für deine Ortsgruppe.</p>
+        </div>
+    </header>
+
+    <div class="layout">
+        <section class="config">
+            <fieldset class="step">
+                <legend>1 · Branding</legend>
+
+                <label class="field">
+                    <span>Partei</span>
+                    <select id="party"></select>
+                </label>
+
+                <label class="field">
+                    <span>Primärfarbe <small>für Buttons, Akzente, App-Icon</small></span>
+                    <div class="color-row">
+                        <input type="color" id="primaryColor" value="#1a1a1a">
+                        <input type="text" id="primaryColorHex" value="#1a1a1a">
+                    </div>
+                </label>
+
+                <label class="field">
+                    <span>Titel</span>
+                    <input type="text" id="title" placeholder="z. B. SPD Ingolstadt" value="Ortsgruppe XY">
+                </label>
+
+                <label class="field">
+                    <span>Untertitel <small>optional</small></span>
+                    <input type="text" id="subtitle" placeholder="z. B. Wahlkreis Süd" value="">
+                </label>
+
+                <label class="field">
+                    <span>Eigenes Logo <small>optional, ersetzt das Initialen-Badge</small></span>
+                    <div class="upload-row">
+                        <div class="preview-thumb" id="logoThumb"></div>
+                        <label>
+                            <input type="file" id="logoUpload" accept="image/png,image/jpeg,image/svg+xml,image/webp">
+                            Logo wählen…
+                        </label>
+                        <button type="button" class="clear" id="logoClear" hidden>entfernen</button>
+                    </div>
+                </label>
+            </fieldset>
+
+            <fieldset class="step">
+                <legend>2 · Links</legend>
+                <div class="links-list" id="linksList"></div>
+                <button type="button" class="add-link" id="addLink">＋ Link hinzufügen</button>
+                <p class="hint">Klick auf das Icon-Feld links, um ein Icon zu wählen.</p>
+            </fieldset>
+
+            <fieldset class="step">
+                <legend>3 · Abrechnung</legend>
+                <label class="checkbox-row" style="margin-bottom: 0.85rem;">
+                    <input type="checkbox" id="enableForm" checked>
+                    Abrechnungsformular einbinden
+                </label>
+
+                <div id="formFields">
+                    <label class="field">
+                        <span>Schatzmeister-Email <small>Empfänger der Abrechnungs-Mail</small></span>
+                        <input type="email" id="treasurerEmail" placeholder="schatzmeister@beispiel.de" required>
+                    </label>
+
+                    <label class="field">
+                        <span>Betreff der Mail</span>
+                        <input type="text" id="mailSubject" value="Kostenerstattung – Antrag">
+                    </label>
+
+                    <hr style="border:none;border-top:1px solid #eee;margin:1rem 0">
+
+                    <label class="checkbox-row" style="margin-bottom:0.5rem">
+                        <input type="checkbox" id="requireOriginal">
+                        Originalbelege müssen postalisch eingereicht werden
+                    </label>
+                    <div id="officeAddressWrap" hidden>
+                        <label class="field">
+                            <span>Adresse Geschäftsstelle <small>erscheint im Formular und nach dem Absenden als Reminder</small></span>
+                            <textarea id="officeAddress" rows="3" placeholder="Geschäftsstelle Kreisverband …&#10;Beispielstraße 12&#10;12345 Beispielstadt" style="width:100%;padding:0.55rem 0.75rem;border:1px solid #d8d8d8;border-radius:8px;font-family:inherit;font-size:0.9rem;resize:vertical"></textarea>
+                        </label>
+                    </div>
+
+                    <hr style="border:none;border-top:1px solid #eee;margin:1rem 0">
+
+                    <label class="checkbox-row" style="margin-bottom:0.5rem">
+                        <input type="checkbox" id="extraUploads">
+                        Zwei optionale Output-Anhänge zulassen
+                    </label>
+                    <div id="extraUploadsWrap" hidden>
+                        <label class="field">
+                            <span>Hinweis-Text im Formular</span>
+                            <input type="text" id="extraUploadsHint" value="z. B. Foto vom Plakat, Flyer oder der Veranstaltung">
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
+
+            <button type="button" class="download-btn" id="generate">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 16.5v1.875A2.625 2.625 0 007.125 21h9.75a2.625 2.625 0 002.625-2.625V16.5M12 3v12m0 0l-4-4m4 4l4-4" />
+                </svg>
+                Homescreen als ZIP herunterladen
+            </button>
+        </section>
+
+        <section class="preview-pane">
+            <p class="preview-label">Vorschau</p>
+            <div class="phone">
+                <iframe id="preview" title="Vorschau"></iframe>
+            </div>
+        </section>
+    </div>
+
+    <dialog class="picker" id="iconPicker">
+        <div class="picker-head">
+            <h2>Icon auswählen</h2>
+            <input type="search" id="iconSearch" placeholder="suchen…">
+            <button type="button" class="close" id="pickerClose" aria-label="Schließen">×</button>
+        </div>
+        <div class="picker-grid" id="iconGrid"></div>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+    <script src="generator.js"></script>
+</body>
+</html>
